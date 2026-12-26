@@ -43,6 +43,7 @@ use crate::config::{Config, Mode};
 use crate::desktop::{self, Appearance};
 use crate::overlay::{Overlay, Tools};
 use crate::theme::Theme;
+use crate::{ERROR, WARNING};
 
 /// A frame may be drawn this much before it is due, or small delays of the
 /// screen would make it miss a refresh.
@@ -248,8 +249,8 @@ impl App {
 
     fn start(&mut self, qh: &QueueHandle<Self>, appearance: Appearance) {
         if appearance.reduced_motion {
-            eprintln!(
-                "rayust: warning: nothing to show, the desktop asks \
+            anstream::eprintln!(
+                "rayust: {WARNING}warning:{WARNING:#} nothing to show, the desktop asks \
                  for reduced motion"
             );
             return;
@@ -267,7 +268,9 @@ impl App {
                     self.cover(qh, output);
                 }
             }
-            Err(error) => eprintln!("rayust: error: {error:#}"),
+            Err(error) => {
+                anstream::eprintln!("rayust: {ERROR}error:{ERROR:#} {error:#}")
+            }
         }
     }
 
@@ -322,7 +325,7 @@ impl App {
             Ok(region) => layer.set_input_region(Some(region.wl_region())),
             Err(error) => {
                 // Without it the layer would take every click.
-                eprintln!("rayust: error: {error}");
+                anstream::eprintln!("rayust: {ERROR}error:{ERROR:#} {error}");
                 return;
             }
         }
@@ -353,7 +356,7 @@ impl App {
         overlay.schedule(Duration::from_secs(1) / self.config.fps);
         if let Err(error) = overlay.draw(qh, &self.tools, &show.theme, opacity)
         {
-            eprintln!("rayust: error: {error:#}");
+            anstream::eprintln!("rayust: {ERROR}error:{ERROR:#} {error:#}");
             show.overlays.remove(index);
         }
     }
@@ -457,7 +460,7 @@ impl CompositorHandler for App {
             move |app| app.draw(&qh, &surface)
         });
         if let Err(error) = next {
-            eprintln!("rayust: error: {error:#}");
+            anstream::eprintln!("rayust: {ERROR}error:{ERROR:#} {error:#}");
         }
     }
 

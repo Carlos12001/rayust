@@ -1,12 +1,13 @@
 [package]
 name = "rayust"
-version = "0.8.1"
+version = "0.8.2"
 edition = "2024"
 description = "Animations over your windows while you are away from the keyboard"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/Carlos12001/rayust"
 
 [dependencies]
+anstream = "1.0.1"
 anyhow = "1.0.105"
 clap = { version = "4.6.10", features = ["derive"] }
 fastrand = "2.5.0"

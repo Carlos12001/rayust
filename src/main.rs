@@ -28,8 +28,8 @@ use crate::config::{Config, Setting};
 const HEADER: Style = AnsiColor::BrightGreen.on_default().bold();
 const LITERAL: Style = AnsiColor::BrightCyan.on_default().bold();
 const PLACEHOLDER: Style = AnsiColor::Cyan.on_default();
-const ERROR: Style = AnsiColor::BrightRed.on_default().bold();
-const INVALID: Style = AnsiColor::BrightYellow.on_default().bold();
+pub const ERROR: Style = AnsiColor::BrightRed.on_default().bold();
+pub const WARNING: Style = AnsiColor::BrightYellow.on_default().bold();
 
 const STYLES: Styles = Styles::styled()
     .header(HEADER)
@@ -38,7 +38,7 @@ const STYLES: Styles = Styles::styled()
     .placeholder(PLACEHOLDER)
     .error(ERROR)
     .valid(LITERAL)
-    .invalid(INVALID);
+    .invalid(WARNING);
 
 const TEMPLATE: &str = "\
 {about-with-newline}
@@ -309,7 +309,7 @@ fn main() -> ExitCode {
     match run(command) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            eprintln!("rayust: error: {error:#}");
+            anstream::eprintln!("rayust: {ERROR}error:{ERROR:#} {error:#}");
             ExitCode::FAILURE
         }
     }
