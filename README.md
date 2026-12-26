@@ -40,13 +40,16 @@ nights looking at a star, and Rust, the language it is written in.
    install -Dm755 target/release/rayust ~/.local/bin/rayust
    ```
 
-4. See the animation now, for 15 seconds.
+4. Try it. This shows the animation at once, without waiting, and ends by
+   itself after 15 seconds.
 
    ```sh
    rayust preview
    ```
 
-5. Start it in the background.
+5. Start it in the background. From now on, the animation appears each time
+   you leave the keyboard and mouse alone for 30 seconds, and stays until you
+   come back.
 
    ```sh
    rayust on
@@ -78,7 +81,7 @@ and `rayust on`.
 | `rayust status` | Show whether it is on, and the settings |
 | `rayust themes` | List the themes there are, yours too |
 | `rayust set NAME VALUE` | Change a setting |
-| `rayust preview` | Show a theme now, for a few seconds |
+| `rayust preview` | Show a theme at once, for 15 seconds; `-s 60` for 60 |
 | `rayust run` | Wait in the terminal, without the service |
 
 ## Settings
@@ -87,7 +90,7 @@ Each setting is changed with `rayust set NAME VALUE`, and applies at once:
 
 | To change | Type | At first |
 | --- | --- | --- |
-| How long to wait, in seconds | `rayust set idle_seconds 60` | `30` |
+| Seconds without input before it appears | `rayust set idle_seconds 60` | `30` |
 | Frames per second; fewer use less energy | `rayust set fps 30` | `60` |
 | Show it all the time, or only when away | `rayust set always on` or `off` | `off` |
 | Show it on battery power | `rayust set on_battery on` or `off` | `on` |
