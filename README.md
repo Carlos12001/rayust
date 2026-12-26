@@ -73,20 +73,20 @@ and `rayust on`.
 
 ## Settings
 
-Change them with `set`; they apply at once. For example, to wait one minute:
+Each setting is changed with `rayust set NAME VALUE`, and applies at once:
 
-```sh
-rayust set idle_seconds 60
-```
+| To change | Type | At first |
+| --- | --- | --- |
+| How long to wait, in seconds | `rayust set idle_seconds 60` | `30` |
+| Frames per second; fewer use less energy | `rayust set fps 30` | `60` |
+| Show it all the time, or only when away | `rayust set always on` or `off` | `off` |
+| Show it on battery power | `rayust set on_battery on` or `off` | `on` |
+| Colors; `auto` follows the desktop | `rayust set mode auto`, `dark` or `light` | `auto` |
+| What to show | `rayust set theme snow` or `fireflies` | `snow` |
 
-| Setting | Default | What it does | Why change it |
-| --- | --- | --- | --- |
-| `idle_seconds` | `30` | Seconds to wait without input | To see it sooner or later |
-| `fps` | `60` | Most frames per second | 30 costs less, 60 is smoother |
-| `always` | `off` | Show it all the time | What `toggle` changes |
-| `on_battery` | `on` | Show it on battery power | `off` saves battery |
-| `mode` | `auto` | `auto`, `dark` or `light` colors | `auto` follows the desktop |
-| `theme` | `snow` | The theme to show | To use one of your own |
+The word `set` can be left out: `rayust mode light` does the same. To see the
+current settings, type `rayust status`. To see how the animation looks with
+them, type `rayust preview`.
 
 They are kept in `~/.config/rayust/config.toml`, where `on` and `off`
 are written `true` and `false`. After changing the file by hand, turn the

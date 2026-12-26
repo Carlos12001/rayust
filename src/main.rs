@@ -10,6 +10,8 @@ mod scene;
 mod service;
 mod theme;
 
+use std::env;
+use std::ffi::OsString;
 use std::fmt::Write as _;
 use std::io::{self, ErrorKind, Write as _};
 use std::process::ExitCode;
@@ -51,18 +53,36 @@ away or back.
 /// A title, and its lines: what to type and what it means.
 type Section = (&'static str, &'static [(&'static str, &'static str)]);
 
+const SETTINGS: Section = (
+    "Change a setting",
+    &[
+        ("rayust set idle_seconds 60", "Seconds away before it shows"),
+        (
+            "rayust set fps 30",
+            "Frames per second; fewer use less energy",
+        ),
+        (
+            "rayust set always on|off",
+            "Show it all the time, or only when away",
+        ),
+        (
+            "rayust set on_battery on|off",
+            "Show it on battery power, or not",
+        ),
+        (
+            "rayust set mode auto|dark|light",
+            "Colors; auto follows the desktop",
+        ),
+        (
+            "rayust set theme snow|fireflies",
+            "What to show; also your own themes",
+        ),
+        ("rayust fps 30", "The same without 'set', for any of them"),
+    ],
+);
+
 const SECTIONS: [Section; 5] = [
-    (
-        "Settings",
-        &[
-            ("idle_seconds", "Seconds without input before it shows"),
-            ("fps", "Most frames per second; fewer use less energy"),
-            ("always", "on: show it all the time, not only when away"),
-            ("on_battery", "off: show nothing on battery power"),
-            ("mode", "Colors: auto, dark or light"),
-            ("theme", "snow, fireflies, or the name of your own"),
-        ],
-    ),
+    SETTINGS,
     (
         "Files",
         &[
@@ -87,8 +107,6 @@ const SECTIONS: [Section; 5] = [
         &[
             ("rayust on", "Start the program"),
             ("rayust startup on", "Start it with each session"),
-            ("rayust set idle_seconds 60", "Wait one minute"),
-            ("rayust set fps 30", "Use less energy"),
             ("rayust toggle", "Show it now; again to stop"),
             ("rayust preview -s 30", "See it for 30 seconds"),
         ],
@@ -101,7 +119,7 @@ const SECTIONS: [Section; 5] = [
     version,
     styles = STYLES,
     help_template = TEMPLATE,
-    after_help = after_help(),
+    after_help = sections(&SECTIONS),
 )]
 struct Cli {
     #[command(subcommand)]
@@ -123,7 +141,11 @@ enum Command {
     },
     /// Show whether it is on, and the settings
     Status,
-    /// Change a setting, at once if it is on
+    /// Change a setting: rayust set NAME VALUE
+    #[command(
+        arg_required_else_help = true,
+        after_help = sections(&[SETTINGS]),
+    )]
     Set {
         /// Setting to change
         setting: Setting,
@@ -150,14 +172,14 @@ enum Switch {
 }
 
 /// The rest of the help, with the same colors as what clap writes.
-fn after_help() -> String {
+fn sections(sections: &[Section]) -> String {
     let mut help = String::new();
-    for (title, lines) in SECTIONS {
+    for (title, lines) in sections {
         let width = lines.iter().map(|(name, _)| name.len()).max();
         let width = width.unwrap_or_default();
         // Writing to a string does not fail.
         let _ = writeln!(help, "{HEADER}{title}:{HEADER:#}");
-        for (name, meaning) in lines {
+        for (name, meaning) in *lines {
             let _ = writeln!(
                 help,
                 "  {LITERAL}{name}{LITERAL:#}{:1$}  {meaning}",
@@ -238,8 +260,21 @@ fn run(command: Command) -> anyhow::Result<()> {
     }
 }
 
+/// Add the word `set` when the command is the name of a setting.
+fn with_set(mut arguments: Vec<OsString>) -> Vec<OsString> {
+    let is_setting = arguments
+        .get(1)
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| Setting::from_str(name, false).is_ok());
+    if is_setting {
+        arguments.insert(1, "set".into());
+    }
+    arguments
+}
+
 fn main() -> ExitCode {
-    let Some(command) = Cli::parse().command else {
+    let arguments = with_set(env::args_os().collect());
+    let Some(command) = Cli::parse_from(arguments).command else {
         // A failed write means nobody is reading, so there is no one to tell.
         let _ = Cli::command().print_help();
         return ExitCode::SUCCESS;
@@ -260,6 +295,22 @@ mod tests {
     #[test]
     fn the_command_line_is_well_defined() {
         Cli::command().debug_assert();
+    }
+
+    #[test]
+    fn the_word_set_can_be_left_out() {
+        let line = |words: &str| {
+            words.split(' ').map(OsString::from).collect::<Vec<_>>()
+        };
+        for (typed, meant) in [
+            ("rayust mode light", "rayust set mode light"),
+            ("rayust idle-seconds 9", "rayust set idle-seconds 9"),
+            ("rayust set fps 30", "rayust set fps 30"),
+            ("rayust preview snow", "rayust preview snow"),
+            ("rayust", "rayust"),
+        ] {
+            assert_eq!(with_set(line(typed)), line(meant));
+        }
     }
 
     #[test]
