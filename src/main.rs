@@ -338,10 +338,16 @@ mod tests {
             .map(|line| line.replace(".BR ", " ").replace(".B ", " "))
             .map(|line| line.replace("\\fB", " ").replace("\\fR", " "))
             .collect();
+        // An option may come after its short form; the rest come first.
         let has = |name: &str| {
-            entries
-                .iter()
-                .any(|entry| entry.split_whitespace().any(|word| word == name))
+            entries.iter().any(|entry| {
+                let mut words = entry.split_whitespace();
+                if name.starts_with('-') {
+                    words.any(|word| word == name)
+                } else {
+                    words.next() == Some(name)
+                }
+            })
         };
         let mut cli = Cli::command();
         cli.build();
