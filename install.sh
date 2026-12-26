@@ -104,7 +104,7 @@ main() {
   install -Dm644 "${root}/completions/rayust.bash" "${COMPLETION_DIR}/rayust"
 
   # The new version writes its own service file when it is turned on.
-  if systemctl --user --quiet is-active rayust.service; then
+  if systemctl --user --quiet is-active rayust.service 2>/dev/null; then
     "${BIN_DIR}/rayust" off
     "${BIN_DIR}/rayust" on
   fi
