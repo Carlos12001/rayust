@@ -158,6 +158,7 @@ It is drawn again when it has turned enough to notice.
 | Document | What it tells |
 | --- | --- |
 | [Performance](docs/performance.md) | What it costs, how that was brought down, and how to measure it |
+| [Test a new theme](docs/testing-themes.md) | What to check before publishing one |
 
 ## License
 

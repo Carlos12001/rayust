@@ -14,6 +14,8 @@
   keyboard, and stays below windows in full screen.
 - **Figures belong to themes.** A new animation is a new folder in
   `themes/`, not new code, whenever the theme format allows it.
+- **A new theme is tested** as [Test a new theme](docs/testing-themes.md)
+  says, before it is published.
 - **No artwork with an owner**, such as film or game logos.
 
 ## Checks

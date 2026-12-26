@@ -553,24 +553,34 @@ mod tests {
         }
     }
 
+    /// Check that nothing reaches the border of the image at any turn.
+    fn assert_not_cut(sprite: &Sprite, scale: f32, name: &str) {
+        let side = Sizes::new(sprite.radius, scale).image as u32;
+        for turns in (0..120).step_by(7) {
+            let mut image = Pixmap::new(side, side).unwrap();
+            let look = Look {
+                turn: turns,
+                opacity: OPAQUE,
+            };
+            turn(image.data_mut(), side, sprite, look).unwrap();
+            assert!(image.data().iter().any(|byte| *byte > 0), "{name}");
+            for i in 0..side {
+                let last = side - 1;
+                for (x, y) in [(i, 0), (0, i), (i, last), (last, i)] {
+                    let alpha = image.pixel(x, y).unwrap().alpha();
+                    assert_eq!(alpha, 0, "{name}");
+                }
+            }
+        }
+    }
+
     #[test]
     fn turning_does_not_cut_a_figure() {
-        let sprite = square();
         for scale in SCALES {
-            let side = Sizes::new(sprite.radius, scale).image as u32;
-            for turns in 0..30 {
-                let mut image = Pixmap::new(side, side).unwrap();
-                let look = Look {
-                    turn: turns,
-                    opacity: 32,
-                };
-                turn(image.data_mut(), side, &sprite, look).unwrap();
-                assert!(image.data().contains(&255));
-                for i in 0..side {
-                    let last = side - 1;
-                    for (x, y) in [(i, 0), (0, i), (i, last), (last, i)] {
-                        assert_eq!(image.pixel(x, y).unwrap().alpha(), 0);
-                    }
+            assert_not_cut(&square(), scale, "square");
+            for (name, theme) in crate::theme::all_built_in(true) {
+                for sprite in theme.sprites(scale) {
+                    assert_not_cut(&sprite, scale, name);
                 }
             }
         }

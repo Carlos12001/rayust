@@ -206,6 +206,30 @@ mod tests {
     }
 
     #[test]
+    fn built_in_themes_work_for_ten_minutes() {
+        const STEP: f32 = 1.0 / 30.0;
+        let (width, height) = (1280.0, 720.0);
+        for (name, theme) in crate::theme::all_built_in(true) {
+            let motion = &theme.motion;
+            let mut scene =
+                Scene::new(motion, theme.sprite_count(), width, height);
+            let edge = motion.size[1] + motion.sway.abs() + 0.1;
+            let (mut darkest, mut brightest) = (1.0_f32, 0.0_f32);
+            for _ in 0..600 * 30 {
+                scene.advance(STEP);
+                for p in scene.placements() {
+                    assert!((-edge..=width + edge).contains(&p.x), "{name}");
+                    assert!((-edge..=height + edge).contains(&p.y), "{name}");
+                    darkest = darkest.min(p.opacity);
+                    brightest = brightest.max(p.opacity);
+                }
+            }
+            assert!(brightest > 0.95, "{name}");
+            assert_eq!(darkest < 0.01, motion.blink.is_some(), "{name}");
+        }
+    }
+
+    #[test]
     fn a_light_goes_on_and_off() {
         let light = |time| Blink { period: 1.0, time }.light();
         assert!(light(0.0).abs() < 0.001);

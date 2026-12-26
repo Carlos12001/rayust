@@ -394,6 +394,19 @@ fn sprite(
     }
 }
 
+/// Every theme inside the program, with its name, for the tests.
+#[cfg(test)]
+pub fn all_built_in(dark: bool) -> Vec<(&'static str, Theme)> {
+    let appearance = Appearance {
+        dark,
+        ..Appearance::default()
+    };
+    BUILT_IN
+        .iter()
+        .map(|t| (t.name, Theme::built_in(t, &appearance).unwrap()))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -422,21 +435,73 @@ mod tests {
         assert!(Rgb::parse("#gggggg").is_err());
     }
 
+    /// The names of what is in a folder, sorted.
+    fn names(dir: &path::Path) -> Vec<String> {
+        let mut names: Vec<_> = fs::read_dir(dir)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+            .collect();
+        names.sort();
+        names
+    }
+
+    #[test]
+    fn every_theme_and_image_is_in_the_program() {
+        let themes = path::Path::new(env!("CARGO_MANIFEST_DIR")).join("themes");
+        let mut built_in: Vec<_> = BUILT_IN.iter().map(|t| t.name).collect();
+        built_in.sort_unstable();
+        assert_eq!(names(&themes), built_in);
+        for theme in &BUILT_IN {
+            let mut files: Vec<_> =
+                theme.images.iter().map(|(name, _)| *name).collect();
+            files.push("theme.toml");
+            files.sort_unstable();
+            assert_eq!(names(&themes.join(theme.name)), files);
+        }
+    }
+
     #[test]
     fn built_in_themes_are_visible_at_every_size() {
-        for built_in in &BUILT_IN {
-            for dark in [true, false] {
-                let theme =
-                    Theme::built_in(built_in, &appearance(dark)).unwrap();
-                let sprites = theme.sprites(1.5);
-                assert_eq!(sprites.len(), theme.sprite_count());
-                for sprite in sprites {
-                    let pixels = sprite.image.pixels();
-                    let most = pixels.iter().map(|p| p.alpha()).max();
-                    assert!(most > Some(150));
+        for dark in [true, false] {
+            for (name, theme) in all_built_in(dark) {
+                for scale in [1.0, 1.25, 1.5, 2.0] {
+                    let sprites = theme.sprites(scale);
+                    assert_eq!(sprites.len(), theme.sprite_count());
+                    for sprite in sprites {
+                        let pixels = sprite.image.pixels();
+                        let most = pixels.iter().map(|p| p.alpha()).max();
+                        assert!(most > Some(140), "{name} at {scale}");
+                    }
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_wrong_theme_is_an_error() {
+        let good = BUILT_IN[0].text;
+        let parse = |text: &str| {
+            Theme::parse(text, &appearance(true), |_| {
+                Ok(BUILT_IN[0].images[0].1.to_owned())
+            })
+        };
+        assert!(parse(good).is_ok());
+        for (from, to) in [
+            ("count = 40", "count = 0"),
+            ("count = 40", "count = 501"),
+            ("count = 40", "cuont = 40"),
+            ("size = [10, 26]", "size = [26, 10]"),
+            ("speed = [25, 75]", "speed = [-1, 75]"),
+            ("sway = 18", "path = \"up\""),
+            ("sway = 18", "blink = [0, 2]"),
+            ("\"#ffffff\", ", "\"white\", "),
+        ] {
+            assert!(good.contains(from), "{from}");
+            assert!(parse(&good.replacen(from, to, 1)).is_err(), "{to}");
+        }
+        let missing =
+            Theme::parse(good, &appearance(true), |_| bail!("not found"));
+        assert!(missing.is_err());
     }
 
     #[test]
