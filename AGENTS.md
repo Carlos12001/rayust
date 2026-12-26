@@ -11,8 +11,11 @@
 - **The help is in the standard format** of cargo and the GNU tools: usage,
   commands, options, `<VALUE>` names, `[default: ...]`, and examples last.
 - **The manual, the help and the `Tab` completion change together** when a
-  command or a setting does: `man/rayust.1`, `src/main.rs` and
+  command or a setting does: `man/rayust.1.scd`, `src/main.rs` and
   `completions/rayust.bash`.
+- **The manual is written in `man/rayust.1.scd`**, in the format of `scdoc`.
+  Never edit `man/rayust.1`: `scdoc < man/rayust.1.scd > man/rayust.1`
+  writes it. Both are committed, so that installing does not need `scdoc`.
 - **Technical detail goes in `docs/`.** The README says what the program is
   and how to use it, with a link to each document.
 - **It must never get in the way.** The layer takes no clicks and no

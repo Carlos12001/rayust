@@ -12,3 +12,11 @@ indent_style = space
 indent_size = 2
 switch_case_indent = true
 binary_next_line = true
+
+# scdoc needs tabs; the converted manual is left as scdoc writes it.
+[*.scd]
+indent_style = tab
+
+[*.1]
+max_line_length = off
+trim_trailing_whitespace = false

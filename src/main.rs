@@ -304,6 +304,9 @@ fn main() -> ExitCode {
 
 #[cfg(test)]
 mod tests {
+    use std::fs::File;
+    use std::process;
+
     use super::*;
 
     #[test]
@@ -329,14 +332,15 @@ mod tests {
 
     #[test]
     fn the_manual_has_every_command_option_and_setting() {
-        let manual = include_str!("../man/rayust.1").replace("\\-", "-");
-        // Each one opens an entry of the manual, in bold.
+        // An entry is a line in bold, with its description below after a tab.
+        let manual = include_str!("../man/rayust.1.scd");
         let entries: Vec<_> = manual
-            .split(".TP\n")
-            .skip(1)
-            .filter_map(|entry| entry.lines().next())
-            .map(|line| line.replace(".BR ", " ").replace(".B ", " "))
-            .map(|line| line.replace("\\fB", " ").replace("\\fR", " "))
+            .lines()
+            .zip(manual.lines().skip(1))
+            .filter(|(line, next)| {
+                line.starts_with('*') && next.starts_with('\t')
+            })
+            .map(|(line, _)| line.replace(['*', ','], " "))
             .collect();
         // An option may come after its short form; the rest come first.
         let has = |name: &str| {
@@ -365,6 +369,38 @@ mod tests {
             assert!(has(name), "{name} is not in the manual");
         }
         assert!(!has("nothing"));
+    }
+
+    /// `man/rayust.1` is kept in the repository, so that installing does not
+    /// need `scdoc`. It has to be converted again after each change.
+    #[test]
+    fn the_converted_manual_is_up_to_date() {
+        let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/man");
+        let source = File::open(format!("{folder}/rayust.1.scd")).unwrap();
+        let output = match process::Command::new("scdoc").stdin(source).output()
+        {
+            Ok(output) => output,
+            Err(e) if e.kind() == ErrorKind::NotFound => {
+                eprintln!("skipped: scdoc is not installed");
+                return;
+            }
+            Err(e) => panic!("cannot run scdoc: {e}"),
+        };
+        assert!(output.status.success());
+        // The version of scdoc and the date change without a change here.
+        let content = |text: &str| -> Vec<String> {
+            text.lines()
+                .filter(|line| {
+                    !line.starts_with(".\\\"") && !line.starts_with(".TH")
+                })
+                .map(str::to_owned)
+                .collect()
+        };
+        let converted = String::from_utf8(output.stdout).unwrap();
+        assert!(
+            content(&converted) == content(include_str!("../man/rayust.1")),
+            "run: scdoc < man/rayust.1.scd > man/rayust.1"
+        );
     }
 
     #[test]
