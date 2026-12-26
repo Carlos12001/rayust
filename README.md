@@ -28,26 +28,21 @@ nights looking at a star, and Rust, the language it is written in.
    cd rayust
    ```
 
-2. Build it. This needs [Rust][rust].
+2. Build it and install it, with the completion of the `Tab` key in Bash.
+   This needs [Rust][rust], and no administrator rights.
 
    ```sh
-   cargo build --release
+   ./install.sh
    ```
 
-3. Install it in `~/.local/bin`, which must be in your `PATH`.
-
-   ```sh
-   install -Dm755 target/release/rayust ~/.local/bin/rayust
-   ```
-
-4. Try it. This shows the animation at once, without waiting, and ends by
+3. Try it. This shows the animation at once, without waiting, and ends by
    itself after 15 seconds.
 
    ```sh
    rayust preview
    ```
 
-5. Start it in the background. From now on, the animation appears each time
+4. Start it in the background. From now on, the animation appears each time
    you leave the keyboard and mouse alone for 30 seconds, and stays until you
    come back.
 
@@ -55,23 +50,16 @@ nights looking at a star, and Rust, the language it is written in.
    rayust on
    ```
 
-6. Make it start with each session too.
+5. Make it start with each session too.
 
    ```sh
    rayust startup on
    ```
 
-To complete commands, settings and themes with the `Tab` key in Bash, install
-this file too, and open a new terminal. It needs the package
-`bash-completion`.
+Open a new terminal to use the `Tab` key: it completes commands, settings and
+themes, and needs the package `bash-completion`.
 
-```sh
-install -Dm644 completions/rayust.bash \
-  ~/.local/share/bash-completion/completions/rayust
-```
-
-After building a new version, repeat step 3 and then run `rayust off`
-and `rayust on`.
+To update, run `git pull` and then `./install.sh` again.
 
 | Command | What it does |
 | --- | --- |
