@@ -50,34 +50,42 @@ away or back.
 
 {all-args}{after-help}";
 
-/// A title, and its lines: what to type and what it means.
-type Section = (&'static str, &'static [(&'static str, &'static str)]);
+/// A title and its lines: a name, its value if it takes one, and what it is.
+type Section = (
+    &'static str,
+    &'static [(&'static str, &'static str, &'static str)],
+);
 
 const SETTINGS: Section = (
-    "Change a setting",
+    "Settings",
     &[
-        ("rayust set idle_seconds 60", "Seconds away before it shows"),
         (
-            "rayust set fps 30",
-            "Frames per second; fewer use less energy",
+            "idle_seconds",
+            "<SECONDS>",
+            "Time without input before it shows [default: 30]",
         ),
+        ("fps", "<NUMBER>", "Maximum frames per second [default: 60]"),
+        ("always", "<on|off>", "Show it all the time [default: off]"),
         (
-            "rayust set always on",
-            "Show it all the time; off: only when away",
+            "on_battery",
+            "<on|off>",
+            "Show it on battery power [default: on]",
         ),
-        (
-            "rayust set on_battery off",
-            "Hide it on battery power; on: show it",
-        ),
+        ("mode", "<auto|dark|light>", "Colors to use [default: auto]"),
+        ("theme", "<NAME>", "Theme to show [default: snow]"),
+    ],
+);
+
+const SET_EXAMPLES: Section = (
+    "Examples",
+    &[
         (
             "rayust set mode light",
-            "Colors: light, dark, or auto as the desktop",
+            "",
+            "Use the colors for light desktops",
         ),
-        (
-            "rayust set theme fireflies",
-            "What to show; 'rayust themes' lists them",
-        ),
-        ("rayust fps 30", "The same without 'set', for any of them"),
+        ("rayust set always off", "", "Show it only when idle"),
+        ("rayust fps 30", "", "The word 'set' is optional"),
     ],
 );
 
@@ -86,32 +94,40 @@ const SECTIONS: [Section; 5] = [
     (
         "Files",
         &[
-            ("~/.config/rayust/config.toml", "Settings; optional"),
-            ("~/.config/rayust/themes/NAME/", "Your own themes"),
+            ("~/.config/rayust/config.toml", "", "Settings"),
+            ("~/.config/rayust/themes/", "", "Your own themes"),
         ],
     ),
     (
         "Environment",
         &[
-            ("XDG_CONFIG_HOME", "Used instead of ~/.config"),
-            ("WAYLAND_DISPLAY", "The Wayland session to draw on"),
-            ("NO_COLOR", "Set it to see this help without colors"),
+            ("XDG_CONFIG_HOME", "", "Used instead of ~/.config"),
+            ("WAYLAND_DISPLAY", "", "Wayland session to draw on"),
+            ("NO_COLOR", "", "Disable colors in the output"),
         ],
     ),
     (
         "Exit status",
-        &[("0", "Success"), ("1", "Error"), ("2", "Wrong usage")],
+        &[
+            ("0", "", "Success"),
+            ("1", "", "Error"),
+            ("2", "", "Wrong usage"),
+        ],
     ),
     (
         "Examples",
         &[
-            ("rayust on", "Start the program"),
-            ("rayust startup on", "Start it with each session"),
-            ("rayust toggle", "Show it now; again to stop"),
-            ("rayust preview -s 30", "See it for 30 seconds"),
+            ("rayust on", "", "Start it in the background"),
+            ("rayust set idle_seconds 60", "", "Wait one minute"),
+            ("rayust set theme fireflies", "", "Change the theme"),
+            ("rayust preview snow -s 30", "", "Preview for 30 seconds"),
         ],
     ),
 ];
+
+const SEE_ALSO: &str = "\
+See 'rayust help <command>' for more information on a specific command.
+Home page: <https://github.com/Carlos12001/rayust>";
 
 /// Animations over your windows while you are away from the keyboard
 #[derive(Parser)]
@@ -119,7 +135,7 @@ const SECTIONS: [Section; 5] = [
     version,
     styles = STYLES,
     help_template = TEMPLATE,
-    after_help = sections(&SECTIONS),
+    after_help = format!("{}\n\n{SEE_ALSO}", sections(&SECTIONS)),
 )]
 struct Cli {
     #[command(subcommand)]
@@ -130,39 +146,41 @@ struct Cli {
 enum Command {
     /// Start the program in the background
     On,
-    /// Stop the program: nothing is left running
+    /// Stop the program
     Off,
-    /// Show it now and stay, or go back to only when away
+    /// Switch between always shown and only when idle
     Toggle,
-    /// Choose whether the program starts with the session
+    /// Set whether the program starts with the session
     Startup {
         /// Start it with the session, or not
         state: Switch,
     },
-    /// Show whether it is on, and the settings
+    /// Show the state of the program and its settings
     Status,
-    /// List the themes there are, yours too
+    /// List the available themes
     Themes,
-    /// Change a setting: rayust set NAME VALUE
+    /// Change a setting
     #[command(
         arg_required_else_help = true,
-        after_help = sections(&[SETTINGS]),
+        after_help = sections(&[SETTINGS, SET_EXAMPLES]),
     )]
     Set {
         /// Setting to change
+        #[arg(hide_possible_values = true)]
         setting: Setting,
         /// New value
         value: String,
     },
-    /// Show a theme now, for a few seconds
+    /// Show a theme now, for a limited time
     Preview {
-        /// Theme to show, instead of the one in the settings
+        /// Theme to show [default: the one in the settings]
         theme: Option<String>,
-        /// How long to show it
+        /// Time to show it
+        #[arg(value_name = "SECONDS")]
         #[arg(short, long, default_value_t = 15)]
         seconds: u64,
     },
-    /// Wait in this terminal, without the service
+    /// Run in the foreground
     Run,
 }
 
@@ -177,17 +195,23 @@ enum Switch {
 fn sections(sections: &[Section]) -> String {
     let mut help = String::new();
     for (title, lines) in sections {
-        let width = lines.iter().map(|(name, _)| name.len()).max();
-        let width = width.unwrap_or_default();
+        let length = |name: &str, value: &str| {
+            name.len() + usize::from(!value.is_empty()) + value.len()
+        };
+        let width = lines
+            .iter()
+            .map(|(name, value, _)| length(name, value))
+            .max()
+            .unwrap_or_default();
         // Writing to a string does not fail.
         let _ = writeln!(help, "{HEADER}{title}:{HEADER:#}");
-        for (name, meaning) in *lines {
-            let _ = writeln!(
-                help,
-                "  {LITERAL}{name}{LITERAL:#}{:1$}  {meaning}",
-                "",
-                width - name.len()
-            );
+        for (name, value, meaning) in *lines {
+            let _ = write!(help, "  {LITERAL}{name}{LITERAL:#}");
+            if !value.is_empty() {
+                let _ = write!(help, " {PLACEHOLDER}{value}{PLACEHOLDER:#}");
+            }
+            let space = width - length(name, value);
+            let _ = writeln!(help, "{:space$}  {meaning}", "");
         }
         help.push('\n');
     }
@@ -318,8 +342,14 @@ mod tests {
 
     #[test]
     fn the_help_fits_in_80_columns() {
-        let help = Cli::command().render_help().to_string();
-        assert!(help.contains("idle_seconds"));
-        assert!(help.lines().all(|line| line.chars().count() <= 80));
+        let mut cli = Cli::command();
+        cli.build();
+        let mut helps = vec![cli.render_help().to_string()];
+        for command in cli.get_subcommands_mut() {
+            helps.push(command.render_help().to_string());
+        }
+        for line in helps.iter().flat_map(|help| help.lines()) {
+            assert!(line.chars().count() <= 80, "{line}");
+        }
     }
 }

@@ -8,6 +8,8 @@
 - **It must stay light.** Measure the program and the compositor
   (`kwin_wayland`) before and after a change to how frames are drawn, and
   update `docs/performance.md`.
+- **The help is in the standard format** of cargo and the GNU tools: usage,
+  commands, options, `<VALUE>` names, `[default: ...]`, and examples last.
 - **Technical detail goes in `docs/`.** The README says what the program is
   and how to use it, with a link to each document.
 - **It must never get in the way.** The layer takes no clicks and no
