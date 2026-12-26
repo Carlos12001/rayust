@@ -1,0 +1,196 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH RAYUST 1 2026-12-25 rayust "User Commands"
+.SH NAME
+rayust \- animations over your windows while you are away from the keyboard
+.SH SYNOPSIS
+.B rayust
+.RI [ OPTIONS ]
+.RI [ COMMAND ]
+.SH DESCRIPTION
+.B rayust
+shows an animation, such as snow, over your windows when there has been no
+input for a while.
+It fades away as soon as you move the mouse, click or type.
+It is not a screen saver: the windows stay visible, and nothing is locked.
+.PP
+It draws on a transparent layer above the windows.
+Clicks go through it, and it never reads what you type: the desktop only
+tells it that you are away or back.
+.PP
+Nothing is shown when the desktop is set to reduce motion, nor over a window
+in full screen.
+A program that asks to keep the screen on, such as a video player, also
+prevents it, unless
+.B always
+is on.
+.PP
+Without a command, it prints the help.
+.SH COMMANDS
+.TP
+.B on
+Start the program in the background.
+The animation shows after
+.B idle_seconds
+without input, and hides on input.
+.TP
+.B off
+Stop the program.
+Nothing is left running.
+.TP
+.BR startup " " on | off
+Set whether the program starts with the session.
+It does not start or stop it now.
+.TP
+.B status
+Show whether the program is on, whether it starts with the session, and its
+settings.
+.TP
+.B themes
+List the available themes, including your own.
+.TP
+\fBset\fR \fISETTING\fR \fIVALUE\fR
+Change a setting.
+It applies at once if the program is on.
+The word
+.B set
+can be left out.
+See
+.BR SETTINGS .
+.TP
+\fBpreview\fR [\fITHEME\fR] [\fB\-s\fR \fISECONDS\fR]
+Show a theme now, by default the one in the settings.
+It ends by itself after
+.I SECONDS
+(15 by default), not on input.
+.TP
+.B run
+Do the same as
+.BR on ,
+but in the foreground, until it is interrupted.
+It is useful to see errors, or on a system without systemd.
+Turn the program off first, or there will be two.
+.TP
+\fBhelp\fR [\fICOMMAND\fR]
+Print the help of the program or of a command.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Print the help.
+.TP
+.BR \-V ", " \-\-version
+Print the version.
+.TP
+\fB\-s\fR, \fB\-\-seconds\fR \fISECONDS\fR
+With
+.BR preview ,
+the time to show the theme.
+.SH SETTINGS
+.TP
+\fBidle_seconds\fR \fISECONDS\fR
+Time without input before the animation shows.
+The default is 30.
+.TP
+\fBfps\fR \fINUMBER\fR
+Maximum frames per second, from 1 to 1000.
+Fewer use less energy.
+The default is 60.
+.TP
+.BR always " " on | off
+Show the animation all the time, even on input.
+The default is
+.BR off .
+.TP
+.BR on_battery " " on | off
+Show the animation on battery power.
+The default is
+.BR on .
+.TP
+.BR mode " " auto | dark | light
+Colors to use.
+With
+.B auto
+they follow the desktop.
+The default is
+.BR auto .
+.TP
+\fBtheme\fR \fINAME\fR
+Theme to show.
+The default is
+.BR snow .
+.SH EXIT STATUS
+.TP
+.B 0
+Success.
+.TP
+.B 1
+Error.
+.TP
+.B 2
+Wrong usage.
+.SH ENVIRONMENT
+.TP
+.B XDG_CONFIG_HOME
+Used instead of
+.IR ~/.config .
+.TP
+.B WAYLAND_DISPLAY
+Wayland session to draw on.
+.TP
+.B NO_COLOR
+Disable colors in the output.
+.SH FILES
+.TP
+.I ~/.config/rayust/config.toml
+The settings, one in each line.
+There,
+.B on
+and
+.B off
+are written
+.B true
+and
+.BR false .
+.TP
+.I ~/.config/rayust/themes/
+Your own themes, each in a folder with its name.
+.TP
+.I ~/.config/systemd/user/rayust.service
+The service that runs the program, written by
+.B on
+and
+.BR "startup on" .
+.SH EXAMPLES
+Start it now and with each session:
+.PP
+.RS
+.nf
+rayust on
+rayust startup on
+.fi
+.RE
+.PP
+Wait one minute before it shows:
+.PP
+.RS
+.nf
+rayust set idle_seconds 60
+.fi
+.RE
+.PP
+See the fireflies for 30 seconds:
+.PP
+.RS
+.nf
+rayust preview fireflies \-s 30
+.fi
+.RE
+.SH BUGS
+It needs a Wayland desktop with the wlr\-layer\-shell protocol, such as KDE
+Plasma.
+GNOME does not support it.
+.PP
+Report bugs at <https://github.com/Carlos12001/rayust/issues>.
+.SH SEE ALSO
+.BR systemctl (1)
+.PP
+How to make a theme is explained at <https://github.com/Carlos12001/rayust>.

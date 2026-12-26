@@ -328,6 +328,40 @@ mod tests {
     }
 
     #[test]
+    fn the_manual_has_every_command_option_and_setting() {
+        let manual = include_str!("../man/rayust.1").replace("\\-", "-");
+        // Each one opens an entry of the manual, in bold.
+        let entries: Vec<_> = manual
+            .split(".TP\n")
+            .skip(1)
+            .filter_map(|entry| entry.lines().next())
+            .map(|line| line.replace(".BR ", " ").replace(".B ", " "))
+            .map(|line| line.replace("\\fB", " ").replace("\\fR", " "))
+            .collect();
+        let has = |name: &str| {
+            entries
+                .iter()
+                .any(|entry| entry.split_whitespace().any(|word| word == name))
+        };
+        let mut cli = Cli::command();
+        cli.build();
+        for command in cli.get_subcommands() {
+            let name = command.get_name();
+            assert!(has(name), "{name} is not in the manual");
+            for option in command.get_arguments().filter_map(|a| a.get_long()) {
+                let option = format!("--{option}");
+                assert!(has(&option), "{option} is not in the manual");
+            }
+        }
+        for setting in Setting::value_variants() {
+            let value = setting.to_possible_value().unwrap();
+            let name = value.get_name();
+            assert!(has(name), "{name} is not in the manual");
+        }
+        assert!(!has("nothing"));
+    }
+
+    #[test]
     fn the_help_fits_in_80_columns() {
         let mut cli = Cli::command();
         cli.build();

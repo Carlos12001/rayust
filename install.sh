@@ -9,6 +9,7 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly BIN_DIR="${HOME}/.local/bin"
 readonly DATA_DIR="${XDG_DATA_HOME:-${HOME}/.local/share}"
 readonly COMPLETION_DIR="${DATA_DIR}/bash-completion/completions"
+readonly MAN_DIR="${DATA_DIR}/man/man1"
 
 # The colors of cargo, by name, so that each terminal shows its own.
 header="" literal="" red="" yellow="" reset=""
@@ -50,6 +51,7 @@ ${header}Options:${reset}
 ${header}Files:${reset}
   ${literal}~/.local/bin/rayust${reset}
   ${literal}~/.local/share/bash-completion/completions/rayust${reset}
+  ${literal}~/.local/share/man/man1/rayust.1${reset}
 
 ${header}Environment:${reset}
   ${literal}XDG_DATA_HOME${reset}  Used instead of ~/.local/share
@@ -102,6 +104,7 @@ main() {
     --manifest-path "${root}/Cargo.toml" --target-dir "${root}/target"
   install -Dm755 "${root}/target/release/rayust" "${BIN_DIR}/rayust"
   install -Dm644 "${root}/completions/rayust.bash" "${COMPLETION_DIR}/rayust"
+  install -Dm644 "${root}/man/rayust.1" "${MAN_DIR}/rayust.1"
 
   # The new version writes its own service file when it is turned on.
   if systemctl --user --quiet is-active rayust.service 2>/dev/null; then

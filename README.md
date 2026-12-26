@@ -28,8 +28,8 @@ nights looking at a star, and Rust, the language it is written in.
    cd rayust
    ```
 
-2. Build it and install it, with the completion of the `Tab` key in Bash.
-   This needs [Rust][rust], and no administrator rights.
+2. Build it and install it, with its manual and the completion of the `Tab`
+   key in Bash. This needs [Rust][rust], and no administrator rights.
 
    ```sh
    ./install.sh
@@ -58,6 +58,8 @@ nights looking at a star, and Rust, the language it is written in.
 
 Open a new terminal to use the `Tab` key: it completes commands, settings and
 themes, and needs the package `bash-completion`.
+
+The full manual is in `man rayust`, and a short help in `rayust --help`.
 
 To update, run `git pull` and then `./install.sh` again.
 
