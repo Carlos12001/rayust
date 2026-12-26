@@ -49,6 +49,30 @@ const BUILT_IN: [BuiltIn; 2] = [
     },
 ];
 
+/// The names of every theme: those in the program and the user's.
+///
+/// # Errors
+///
+/// Fails when the folder of the user's themes cannot be read.
+pub fn names() -> Result<Vec<String>> {
+    let mut names: Vec<_> =
+        BUILT_IN.iter().map(|theme| theme.name.to_owned()).collect();
+    let dir = config::dir()?.join("themes");
+    if dir.is_dir() {
+        let entries = fs::read_dir(&dir)
+            .with_context(|| format!("cannot read {}", dir.display()))?;
+        names.extend(
+            entries
+                .flatten()
+                .filter(|entry| entry.path().join("theme.toml").is_file())
+                .filter_map(|entry| entry.file_name().into_string().ok()),
+        );
+    }
+    names.sort_unstable();
+    names.dedup();
+    Ok(names)
+}
+
 /// An opaque color: red, green and blue.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Rgb(pub [u8; 3]);
@@ -425,6 +449,14 @@ mod tests {
         assert_eq!(dark.colors[0], Color::Flat(Rgb([255; 3])));
         let light = Theme::built_in(&BUILT_IN[0], &appearance(false)).unwrap();
         assert_eq!(light.colors[1], Color::Flat(Rgb([1, 2, 3])));
+    }
+
+    #[test]
+    fn built_in_themes_are_listed() {
+        let names = super::names().unwrap();
+        for theme in &BUILT_IN {
+            assert!(names.iter().any(|name| name == theme.name));
+        }
     }
 
     #[test]

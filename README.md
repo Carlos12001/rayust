@@ -58,6 +58,15 @@ nights looking at a star, and Rust, the language it is written in.
    rayust startup on
    ```
 
+To complete commands, settings and themes with the `Tab` key in Bash, install
+this file too, and open a new terminal. It needs the package
+`bash-completion`.
+
+```sh
+install -Dm644 completions/rayust.bash \
+  ~/.local/share/bash-completion/completions/rayust
+```
+
 After building a new version, repeat step 3 and then run `rayust off`
 and `rayust on`.
 
@@ -67,6 +76,7 @@ and `rayust on`.
 | `rayust startup on`, `startup off` | Start it with each session, or not |
 | `rayust toggle` | Show it now and stay; again, show it only when you are away |
 | `rayust status` | Show whether it is on, and the settings |
+| `rayust themes` | List the themes there are, yours too |
 | `rayust set NAME VALUE` | Change a setting |
 | `rayust preview` | Show a theme now, for a few seconds |
 | `rayust run` | Wait in the terminal, without the service |
@@ -82,7 +92,7 @@ Each setting is changed with `rayust set NAME VALUE`, and applies at once:
 | Show it all the time, or only when away | `rayust set always on` or `off` | `off` |
 | Show it on battery power | `rayust set on_battery on` or `off` | `on` |
 | Colors; `auto` follows the desktop | `rayust set mode auto`, `dark` or `light` | `auto` |
-| What to show | `rayust set theme snow` or `fireflies` | `snow` |
+| What to show; `rayust themes` lists them | `rayust set theme fireflies` | `snow` |
 
 The word `set` can be left out: `rayust mode light` does the same. To see the
 current settings, type `rayust status`. To see how the animation looks with

@@ -75,7 +75,7 @@ const SETTINGS: Section = (
         ),
         (
             "rayust set theme fireflies",
-            "Or snow, or the name of your own",
+            "What to show; 'rayust themes' lists them",
         ),
         ("rayust fps 30", "The same without 'set', for any of them"),
     ],
@@ -141,6 +141,8 @@ enum Command {
     },
     /// Show whether it is on, and the settings
     Status,
+    /// List the themes there are, yours too
+    Themes,
     /// Change a setting: rayust set NAME VALUE
     #[command(
         arg_required_else_help = true,
@@ -236,6 +238,7 @@ fn run(command: Command) -> anyhow::Result<()> {
                 Config::load()?
             ))?)
         }
+        Command::Themes => Ok(print(&theme::names()?.join("\n"))?),
         Command::Set { setting, value } => {
             config::set(setting, &value)?;
             service::reload()
