@@ -148,8 +148,6 @@ enum Command {
     On,
     /// Stop the program
     Off,
-    /// Switch between always shown and only when idle
-    Toggle,
     /// Set whether the program starts with the session
     Startup {
         /// Start it with the session, or not
@@ -237,21 +235,6 @@ fn run(command: Command) -> anyhow::Result<()> {
             service::turn_on()
         }
         Command::Off => service::turn_off(),
-        Command::Toggle => {
-            // When it is off there is nothing on the screen, so show it.
-            let always = !(service::is_on()? && Config::load()?.always);
-            let value = if always { "on" } else { "off" };
-            config::set(Setting::Always, value)?;
-            service::turn_on()?;
-            service::reload()?;
-            let text = if always {
-                "always: shown all the time".to_owned()
-            } else {
-                let seconds = Config::load()?.idle_seconds;
-                format!("idle: shown after {seconds} s without input")
-            };
-            Ok(print(&text)?)
-        }
         Command::Startup { state } => service::set_startup(state == Switch::On),
         Command::Status => {
             let word = |on| if on { "on" } else { "off" };

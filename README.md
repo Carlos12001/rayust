@@ -65,7 +65,6 @@ To update, run `git pull` and then `./install.sh` again.
 | --- | --- |
 | `rayust on`, `off` | Start or stop the program now; `off` leaves nothing running |
 | `rayust startup on`, `startup off` | Start it with each session, or not |
-| `rayust toggle` | Show it now and stay; again, show it only when you are away |
 | `rayust status` | Show whether it is on, and the settings |
 | `rayust themes` | List the themes there are, yours too |
 | `rayust set NAME VALUE` | Change a setting |

@@ -2,7 +2,7 @@
 
 _rayust() {
   local settings="idle_seconds fps always on_battery mode theme"
-  local commands="on off toggle startup status themes set preview run help"
+  local commands="on off startup status themes set preview run help"
   local current="${COMP_WORDS[COMP_CWORD]}"
   local options=""
   local -a words=("${COMP_WORDS[@]:1:COMP_CWORD-1}")
