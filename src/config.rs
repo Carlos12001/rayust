@@ -133,7 +133,14 @@ impl Setting {
                 "off" | "false" => "false".to_owned(),
                 _ => bail!("'{value}' is not on or off"),
             },
-            Self::Mode | Self::Theme => toml::Value::from(value).to_string(),
+            Self::Mode => {
+                ensure!(
+                    ["auto", "dark", "light"].contains(&value),
+                    "'{value}' is not auto, dark or light"
+                );
+                toml::Value::from(value).to_string()
+            }
+            Self::Theme => toml::Value::from(value).to_string(),
         })
     }
 }
@@ -264,6 +271,8 @@ mod tests {
         assert_eq!(Setting::Always.literal("on").unwrap(), "true");
         assert!(Setting::Always.literal("maybe").is_err());
         assert!(Setting::Fps.literal("fast").is_err());
+        assert!(Setting::Mode.literal("blue").is_err());
+        assert_eq!(Setting::Mode.literal("light").unwrap(), "\"light\"");
     }
 
     #[test]

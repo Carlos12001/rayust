@@ -62,20 +62,20 @@ const SETTINGS: Section = (
             "Frames per second; fewer use less energy",
         ),
         (
-            "rayust set always on|off",
-            "Show it all the time, or only when away",
+            "rayust set always on",
+            "Show it all the time; off: only when away",
         ),
         (
-            "rayust set on_battery on|off",
-            "Show it on battery power, or not",
+            "rayust set on_battery off",
+            "Hide it on battery power; on: show it",
         ),
         (
-            "rayust set mode auto|dark|light",
-            "Colors; auto follows the desktop",
+            "rayust set mode light",
+            "Colors: light, dark, or auto as the desktop",
         ),
         (
-            "rayust set theme snow|fireflies",
-            "What to show; also your own themes",
+            "rayust set theme fireflies",
+            "Or snow, or the name of your own",
         ),
         ("rayust fps 30", "The same without 'set', for any of them"),
     ],
