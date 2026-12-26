@@ -69,7 +69,20 @@ To update, run `git pull` and then `./install.sh` again.
 | `rayust themes` | List the themes there are, yours too |
 | `rayust set NAME VALUE` | Change a setting |
 | `rayust preview` | Show a theme at once, for 15 seconds; `-s 60` for 60 |
-| `rayust run` | Wait in the terminal, without the service |
+| `rayust run` | Do the same as `rayust on`, but in the terminal |
+
+## When it shows and when it goes away
+
+| With | It shows | It goes away |
+| --- | --- | --- |
+| `rayust on` | After 30 seconds without input | When you move the mouse, click or type |
+| `rayust on`, with `always` set to `on` | All the time | Only with `rayust off`, or `always` set to `off` |
+| `rayust preview` | At once | By itself after 15 seconds, not when you move the mouse |
+| `rayust run` | The same as `rayust on` | The same, and with `Ctrl+C` it ends |
+
+`rayust run` stays in the terminal instead of the background. It is useful
+to see errors, or on a system without systemd, where `rayust on` does not
+work. Turn the program off first, or there will be two.
 
 ## Settings
 

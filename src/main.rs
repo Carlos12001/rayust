@@ -65,7 +65,11 @@ const SETTINGS: Section = (
             "Time without input before it shows [default: 30]",
         ),
         ("fps", "<NUMBER>", "Maximum frames per second [default: 60]"),
-        ("always", "<on|off>", "Show it all the time [default: off]"),
+        (
+            "always",
+            "<on|off>",
+            "Show it all the time, even on input [default: off]",
+        ),
         (
             "on_battery",
             "<on|off>",
@@ -144,7 +148,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Start the program in the background
+    /// Start in the background: show when idle, hide on input
     On,
     /// Stop the program
     Off,
@@ -169,7 +173,7 @@ enum Command {
         /// New value
         value: String,
     },
-    /// Show a theme now, for a limited time
+    /// Show a theme now, for a fixed time, even on input
     Preview {
         /// Theme to show [default: the one in the settings]
         theme: Option<String>,
@@ -178,7 +182,7 @@ enum Command {
         #[arg(short, long, default_value_t = 15)]
         seconds: u64,
     },
-    /// Run in the foreground
+    /// Do the same as 'on', but in the foreground
     Run,
 }
 
