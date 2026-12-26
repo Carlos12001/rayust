@@ -1,0 +1,26 @@
+# Snow. Sizes are in pixels and speeds in pixels per second, before the
+# scale of the screen is applied.
+
+images = ["flake1.svg", "flake2.svg", "flake3.svg"]
+
+# Figures on each screen.
+count = 40
+
+# Smallest and largest. The largest ones fall faster, as if closer.
+size = [10, 26]
+speed = [25, 75]
+
+# How far each figure drifts to the sides, and how fast it turns at most,
+# in degrees per second.
+sway = 18
+spin = 35
+
+# "accent" is the accent color of the desktop. The outline keeps a figure
+# visible over a window of its own color.
+[dark]
+colors = ["#ffffff", "#d8e9f5"]
+outline = "#2e3440"
+
+[light]
+colors = ["#5e81ac", "accent"]
+outline = "#ffffff"

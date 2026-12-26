@@ -1,0 +1,10 @@
+{
+  "config": {
+    "default": true,
+    "MD013": { "line_length": 80, "tables": false }
+  },
+  "globs": ["**/*.md"],
+  // CLAUDE.md only imports AGENTS.md, it is not a document.
+  "ignores": ["CLAUDE.md"],
+  "gitignore": true
+}

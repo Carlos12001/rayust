@@ -1,0 +1,34 @@
+[package]
+name = "rayust"
+version = "0.6.0"
+edition = "2024"
+description = "Animations over your windows while you are away from the keyboard"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/Carlos12001/rayust"
+
+[dependencies]
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+fastrand = "2.5.0"
+resvg = { version = "0.51.0", default-features = false }
+serde = { version = "1.0.230", features = ["derive"] }
+toml = "1.2.3"
+wayland-protocols = { version = "0.32.13", features = ["client", "staging"] }
+
+# Without its default features it does not need xkbcommon: the program
+# never reads the keyboard.
+[dependencies.smithay-client-toolkit]
+version = "0.21.1"
+default-features = false
+features = ["calloop"]
+
+# Only what a few calls need.
+[dependencies.zbus]
+version = "6.8.0"
+default-features = false
+features = ["default-rt"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

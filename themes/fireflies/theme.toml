@@ -1,0 +1,23 @@
+# Fireflies. Sizes are in pixels and speeds in pixels per second, before the
+# scale of the screen is applied.
+
+images = ["firefly.svg"]
+count = 30
+
+# With the glow around the light, which is most of it.
+size = [22, 44]
+
+# They wander in any direction instead of falling.
+path = "float"
+speed = [8, 28]
+
+# Seconds from one flash to the next. Each firefly has its own.
+blink = [3, 7]
+
+# "image" keeps the colors of the image. They are too pale for light windows,
+# where a darker one is used for all of it.
+[dark]
+colors = ["image"]
+
+[light]
+colors = ["#c98a00", "#8a9a00"]
